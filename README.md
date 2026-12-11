@@ -41,7 +41,7 @@ Miniflux → bridge (Go, Docker) → ready .epub → CrossPoint reader
 
 - `device.json` declares the on-device lists, catalog, download, sidecar, and `reader.exit` event.
 - `plugin.js` is a settings card only. It saves `config.json` and tests `/api/health` through the reader's relay.
-- The bridge answers `/api/lists`, `/api/catalog`, `/api/epub/{id}.epub`, and `/api/mark-read`. No feed parsing or EPUB building happens in JavaScript.
+- The bridge answers `/api/health`, `/api/lists`, `/api/catalog`, `/api/epub/{id}.epub` (with the `today`, `category/{id}`, and `entry/{id}` aliases), and `/api/mark-read`. No feed parsing or EPUB building happens in JavaScript.
 
 The finish signal is the firmware's `reader.exit` event with `end_percent == 100`; the bridge ignores earlier exits. If the reader was offline, it can join Wi-Fi briefly at sleep to deliver the queued finish. Delivery is at-least-once, so the bridge deduplicates on the event id.
 
