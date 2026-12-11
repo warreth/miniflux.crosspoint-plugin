@@ -81,7 +81,9 @@ CrossPoint.registerPlugin(async (container, api) => {
   const bridgeLink = $('mf-bridge-link');
 
   let savedConfig = {};
-  let busy = false;
+  let busy = true;
+  let loadFailed = false;
+  let corruptConfig = false;
 
   function setStatus(tone, label, detail) {
     pill.dataset.tone = tone;
@@ -198,7 +200,7 @@ CrossPoint.registerPlugin(async (container, api) => {
 
   function setBusy(value) {
     busy = value;
-    saveButton.disabled = value;
+    saveButton.disabled = value || loadFailed;
     testButton.disabled = value;
     urlInput.disabled = value;
     tokenInput.disabled = value;
@@ -216,7 +218,7 @@ CrossPoint.registerPlugin(async (container, api) => {
   urlInput.addEventListener('input', updateBridgeLink);
 
   saveButton.addEventListener('click', async () => {
-    if (busy) return;
+    if (busy || loadFailed) return;
     let settings;
     try {
       settings = currentSettings();
@@ -256,6 +258,10 @@ CrossPoint.registerPlugin(async (container, api) => {
     setStatus('info', 'Checking\u2026', 'Contacting the bridge through the reader.');
     try {
       await testConnection(settings);
+      // A successful test would otherwise hide why Save is disabled.
+      if (loadFailed && result.dataset.tone === 'success') {
+        setStatus('warning', 'Connected', 'The bridge is reachable, but the saved settings were not loaded. Reload the page before using Save so existing settings are not overwritten.');
+      }
     } catch (error) {
       setStatus('error', 'Unreachable', (error && error.message) || 'Could not reach the bridge.');
     } finally {
@@ -264,24 +270,40 @@ CrossPoint.registerPlugin(async (container, api) => {
     }
   });
 
+  setBusy(true);
+  setStatus('neutral', 'Loading\u2026', 'Reading saved settings.');
+
   try {
     const response = await fetch('/download?path=' + encodeURIComponent(CONFIG_PATH), { cache: 'no-store' });
     if (response.ok) {
       const text = await response.text();
       if (text.trim()) {
-        const config = JSON.parse(text);
-        if (config && typeof config === 'object') savedConfig = config;
+        try {
+          const config = JSON.parse(text);
+          if (config && typeof config === 'object' && !Array.isArray(config)) savedConfig = config;
+          else corruptConfig = true;
+        } catch (error) {
+          corruptConfig = true;
+        }
       }
+    } else if (response.status !== 404) {
+      loadFailed = true;
     }
   } catch (error) {
-    savedConfig = {};
+    loadFailed = true;
   }
+
+  setBusy(false);
 
   if (typeof savedConfig.bridge_url === 'string' && savedConfig.bridge_url.trim()) {
     urlInput.value = savedConfig.bridge_url;
     tokenInput.value = typeof savedConfig.bridge_token === 'string' ? savedConfig.bridge_token : '';
     updateBridgeLink();
     setStatus('neutral', 'Not tested', 'Saved settings loaded. Test the connection to confirm.');
+  } else if (loadFailed) {
+    setStatus('warning', 'Not loaded', 'Could not read saved settings. Reload the page before saving so existing settings are not overwritten.');
+  } else if (corruptConfig) {
+    setStatus('warning', 'Not loaded', 'The saved settings could not be read: config.json is corrupt. Saving replaces them with the values entered here.');
   } else {
     setStatus('neutral', 'Not configured', 'Enter your bridge address to get started.');
   }

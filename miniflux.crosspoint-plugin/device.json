@@ -49,7 +49,7 @@
       "X-Bridge-Token": "{cfg.bridge_token}"
     },
     "dest_dir": "/Miniflux",
-    "filename": "{title}.epub",
+    "filename": "{id} · {title}.epub",
     "sidecar": {
       "path": "{dest}.meta.json",
       "body": "{\"item_type\":\"{list_id}\",\"item_id\":\"{id}\",\"entry_ids\":\"{url}\",\"source\":\"miniflux\"}"

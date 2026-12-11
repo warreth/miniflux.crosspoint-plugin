@@ -14,7 +14,8 @@
     "requires": [
       "catalog.lists",
       "catalog.list_index_mapping",
-      "catalog.encoded_item_fields"
+      "catalog.encoded_item_fields",
+      "catalog.server_paths"
     ]
   },
   "files": [

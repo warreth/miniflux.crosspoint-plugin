@@ -17,7 +17,7 @@ Books download to `/Miniflux/` on the SD card.
 ## Install
 
 1. **Run the bridge.** Follow [miniflux-epub-bridge](https://github.com/warreth/miniflux-epub-bridge) and connect it to your Miniflux server.
-2. **Add the plugin.** Use [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub) on the reader, or copy `miniflux.crosspoint-plugin/` to `/.crosspoint/plugins/miniflux/` on the SD card.
+2. **Add the plugin.** Use [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub) on the reader, or copy the contents of `miniflux.crosspoint-plugin/` into `/.crosspoint/plugins/miniflux/` on the SD card, so `manifest.json` sits directly in that folder.
 3. **Connect.** Open the reader's web page → **Plugins** → **Miniflux**, enter the bridge address, test the connection, and save.
 
 Step-by-step help, options, and troubleshooting: [plugin guide](miniflux.crosspoint-plugin/README.md).
