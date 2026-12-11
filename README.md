@@ -34,20 +34,6 @@ A small companion bridge fetches your feeds and builds the EPUB files. The reade
 
 Prefer to fetch today's digest automatically when the reader sleeps? See [the opt-in guide](miniflux.crosspoint-plugin/README.md#optional-fetch-todays-digest-at-sleep).
 
-## For maintainers
-
-This repository is laid out for Plugin Hub discovery. To publish a release:
-
-1. Add the repository topic **`crosspoint-plugin`**.
-2. Push the version tag:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The release workflow validates the plugin, builds `miniflux-1.0.0.crosspoint-plugin.zip`, and publishes a GitHub Release. The tag must match the version in `manifest.json`.
-
 ## Links
 
 - [Miniflux bridge](https://github.com/warreth/miniflux-epub-bridge): run this first.
