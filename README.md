@@ -4,8 +4,6 @@ Read your Miniflux feeds on a CrossPoint e-reader as clean EPUB digests and sing
 
 The reader browses and downloads. A small companion bridge does the feed fetching, link expansion, image handling, and EPUB building, so the reader stays fast and the plugin stays tiny.
 
-<p align="center"><img src="docs/miniflux-views.png" alt="Miniflux views on a CrossPoint reader: Today's Digest, Tech Digest, Unread Articles, Starred" width="300"></p>
-
 ## What you get
 
 - **Today's Digest**: everything unread from today in one EPUB.
@@ -21,8 +19,6 @@ Downloads land in `/Miniflux/` on the SD card and open like any other book.
 1. **Run the bridge.** Follow [miniflux-epub-bridge](https://github.com/warreth/miniflux-epub-bridge) and connect it to your Miniflux server.
 2. **Install the plugin.** Use [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub) on the reader, or copy `miniflux.crosspoint-plugin/` to `/.crosspoint/plugins/miniflux/` on the SD card.
 3. **Set the address.** Open the reader's web page → **Plugins** → **Miniflux**, enter the bridge URL, test the connection, and save.
-
-<img src="docs/miniflux-settings.png" alt="The Miniflux settings card in the CrossPoint web UI" width="720">
 
 Full setup and troubleshooting live in [the plugin README](miniflux.crosspoint-plugin/README.md).
 
