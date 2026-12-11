@@ -67,6 +67,12 @@ Two steps must be done in GitHub:
 1. Add the repository topic **`crosspoint-plugin`**.
 2. Create and push the release tag **`v1.0.0`**. The workflow publishes a non-draft, non-prerelease release with `miniflux-1.0.0.crosspoint-plugin.zip` and `SHA256SUMS`.
 
+```bash
+gh repo edit --add-topic crosspoint-plugin
+git tag v1.0.0
+git push origin v1.0.0
+```
+
 The repository must be public. The workflow refuses a tag that does not match the manifest version. Plugin Hub reads the immutable tag and refreshes its catalog every three hours; a manual refresh is available to Plugin Hub maintainers.
 
 ## Repository layout
