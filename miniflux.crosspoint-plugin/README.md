@@ -24,12 +24,12 @@ The bridge token is optional on a trusted local network. The URL and token are s
 
 On the reader, open **Home → Plugins → Miniflux**, then pick a view:
 
-- **Today's Digest** — everything unread from today in one EPUB.
-- **Category digests** — one EPUB per enabled Miniflux category.
-- **Unread Articles** — one unread article at a time.
-- **Starred** — your starred articles.
+- **Today's Digest**: everything unread from today in one EPUB.
+- **Category digests**: one EPUB per enabled Miniflux category.
+- **Unread Articles**: one unread article at a time.
+- **Starred**: your starred articles.
 
-Press Confirm on an item to download it to `/Miniflux/` on the SD card. Open it from **Library**. When you reach the last page of a downloaded item, it is marked read in Miniflux the next time the reader is online.
+Press Confirm on an item to download it to `/Miniflux/` on the SD card. Open it from **Library**. When you reach the last page of a downloaded item, it is marked read in Miniflux the next time the reader is online. If you were offline, the reader can join Wi-Fi briefly when you put it to sleep to send that state.
 
 Search is available from the top row of any view and searches your unread articles.
 
@@ -37,25 +37,25 @@ Search is available from the top row of any view and searches your unread articl
 
 The plugin does not download at sleep by default. A sleep download makes the reader join Wi-Fi on every sleep and is capped at 1 MB, which image-rich digests can exceed.
 
-If you want it anyway, add this handler to `device.json` in the plugin folder on the SD card:
+If you want it anyway, add a `sleep.enter` key next to the existing `reader.exit` key inside the `events` object of `device.json` on the SD card:
 
 ```json
-"events": {
-  "sleep.enter": {
-    "download": {
-      "url": "{cfg.bridge_url}/api/epub/today.epub",
-      "headers": { "X-Bridge-Token": "{cfg.bridge_token}" },
-      "dest": "/Miniflux/today.epub"
-    }
+"sleep.enter": {
+  "download": {
+    "url": "{cfg.bridge_url}/api/epub/today.epub",
+    "headers": { "X-Bridge-Token": "{cfg.bridge_token}" },
+    "dest": "/Miniflux/today.epub"
   }
 }
 ```
 
-Keep the existing `reader.exit` handler. A smaller text-only digest in the bridge makes this fit the 1 MB limit more reliably.
+Keep the `reader.exit` handler. A smaller text-only digest in the bridge makes this fit the 1 MB limit more reliably.
+
+Two caveats: Plugin Hub updates replace `device.json`, so re-add the key after an update. The sleep copy has no `.meta.json` sidecar, so finish tracking and mark-as-read apply only to downloads made from the on-device catalog.
 
 ## Troubleshooting
 
-**"Not signed in" on the reader.** No bridge URL is saved yet. Open the web **Plugins** page and save the Miniflux card.
+**"Not signed in" on the reader.** No bridge URL is saved yet, or the bridge rejected the saved token. Open the web **Plugins** page, check the card, and save.
 
 **"Token rejected".** The bridge token in the card does not match the bridge. Run **Test connection** to see the exact status.
 
@@ -73,7 +73,7 @@ Deleting `config.json` resets the plugin; the reader will ask you to set it up a
 
 ## Links
 
-- [Miniflux bridge](https://github.com/warreth/miniflux-epub-bridge) — run this first.
+- [Miniflux bridge](https://github.com/warreth/miniflux-epub-bridge): run this first.
 - [Plugin repository](https://github.com/warreth/miniflux.crosspoint-plugin)
 - [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader)
 - [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub)

@@ -13,11 +13,13 @@ CrossPoint.registerPlugin(async (container, api) => {
       .mf-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
       .mf-pill[data-tone="neutral"] { color: var(--muted-color); background: color-mix(in srgb, var(--muted-color) 10%, transparent); border-color: color-mix(in srgb, var(--muted-color) 24%, transparent); }
       .mf-pill[data-tone="success"] { color: var(--success-color); background: color-mix(in srgb, var(--success-color) 10%, transparent); border-color: color-mix(in srgb, var(--success-color) 28%, transparent); }
-      .mf-pill[data-tone="warning"] { color: var(--warning-color); background: color-mix(in srgb, var(--warning-color) 12%, transparent); border-color: color-mix(in srgb, var(--warning-color) 30%, transparent); }
+      .mf-pill[data-tone="warning"] { color: var(--warning-text); background: color-mix(in srgb, var(--warning-color) 12%, transparent); border-color: color-mix(in srgb, var(--warning-color) 30%, transparent); }
       .mf-pill[data-tone="error"] { color: var(--danger-color); background: var(--danger-bg); border-color: var(--danger-border); }
       .mf-pill[data-tone="info"] { color: var(--info-color); background: color-mix(in srgb, var(--info-color) 10%, transparent); border-color: color-mix(in srgb, var(--info-color) 28%, transparent); }
       .mf-lead { margin: 6px 0 4px; color: var(--muted-color); max-width: 64ch; }
       .mf-optional { color: var(--muted-color); font-weight: 400; font-size: 0.85em; }
+      #plugin-container .mf-url-row .setting-control { display: block; width: 100%; }
+      #plugin-container .mf-url-row input[type="url"] { width: 100%; }
       .mf-token-wrap { display: flex; align-items: center; gap: 8px; }
       .mf-token-wrap input { flex: 1 1 auto; min-width: 0; }
       .mf-reveal { flex: 0 0 auto; min-height: 38px; padding: 0 10px; border: 1px solid var(--control-border); border-radius: 6px; background: transparent; color: var(--accent-color); font-size: 0.85rem; font-weight: 600; }
@@ -32,6 +34,7 @@ CrossPoint.registerPlugin(async (container, api) => {
       .mf-hint a[aria-disabled="true"] { color: inherit; font-weight: 400; text-decoration: none; pointer-events: none; }
       .mf-note { margin: 8px 0 0; color: var(--muted-color); font-size: 0.85rem; max-width: 70ch; }
       @media (max-width: 600px) {
+        #plugin-container .mf-url-row input[type="url"] { padding-left: 8px; padding-right: 8px; }
         .mf-reveal { min-height: 44px; }
         .mf-actions .btn-small { flex: 1 1 150px; }
       }
@@ -42,10 +45,10 @@ CrossPoint.registerPlugin(async (container, api) => {
   container.innerHTML = `
     <div class="mf-head">
       <h2>Miniflux</h2>
-      <span class="mf-pill" id="mf-pill" data-tone="neutral" role="status" aria-live="polite">Not configured</span>
+      <span class="mf-pill" id="mf-pill" data-tone="neutral" aria-hidden="true">Not configured</span>
     </div>
     <p class="mf-lead">Your Miniflux feeds, built into an EPUB digest by your bridge.</p>
-    <div class="setting-row">
+    <div class="setting-row mf-url-row">
       <label class="setting-name" for="mf-url">Bridge URL</label>
       <span class="setting-control">
         <input id="mf-url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="http://192.168.1.50:8080">
@@ -54,7 +57,7 @@ CrossPoint.registerPlugin(async (container, api) => {
     <div class="setting-row">
       <label class="setting-name" for="mf-token">Bridge token <span class="mf-optional">optional</span></label>
       <span class="setting-control mf-token-wrap">
-        <input id="mf-token" type="password" autocomplete="off" spellcheck="false" placeholder="Leave empty on a trusted LAN">
+        <input id="mf-token" type="password" autocomplete="off" spellcheck="false" placeholder="Empty on a trusted LAN">
         <button type="button" class="mf-reveal" id="mf-reveal" aria-controls="mf-token" aria-label="Show token" aria-pressed="false">Show</button>
       </span>
     </div>
@@ -185,7 +188,9 @@ CrossPoint.registerPlugin(async (container, api) => {
       return;
     }
     if (health.miniflux_connected === false) {
-      setStatus('warning', 'Miniflux offline', 'The bridge is running (' + connectLabel(health) + '), but it cannot reach Miniflux. Check the bridge settings.');
+      const version = typeof health.version === 'string' ? health.version.replace(/^v/i, '') : '';
+      const bridgeName = version ? 'Miniflux Bridge v' + version : 'The bridge';
+      setStatus('warning', 'Miniflux offline', bridgeName + ' is running, but it cannot reach Miniflux. Check the bridge settings.');
       return;
     }
     setStatus('success', 'Connected', connectLabel(health) + '.');
@@ -225,6 +230,7 @@ CrossPoint.registerPlugin(async (container, api) => {
     try {
       savedConfig = Object.assign({}, savedConfig, settings);
       await api.writeFile(CONFIG_PATH, base64Utf8(JSON.stringify(savedConfig)));
+      urlInput.value = settings.bridge_url;
       updateBridgeLink();
       setStatus('success', 'Saved', 'Settings saved. Open Miniflux on the reader to browse.');
     } catch (error) {

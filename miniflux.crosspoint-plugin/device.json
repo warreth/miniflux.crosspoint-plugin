@@ -23,7 +23,8 @@
       "author": "subtitle",
       "id": "id",
       "url": "entry_ids",
-      "description": "summary"
+      "description": "summary",
+      "detail_author": "detail_author"
     },
     "page_size": 8,
     "lists_url": "{cfg.bridge_url}/api/lists",
@@ -65,7 +66,8 @@
         },
         "body": "{\"item_type\":\"{meta.item_type}\",\"item_id\":\"{meta.item_id}\",\"entry_ids\":\"{meta.entry_ids}\",\"percent\":\"{event.percent}\",\"end_percent\":\"{event.end_percent}\",\"event_id\":\"{event.id}\"}"
       },
-      "require_meta": "item_id"
+      "require_meta": "item_id",
+      "connect": true
     }
   }
 }
