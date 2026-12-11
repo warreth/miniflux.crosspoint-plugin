@@ -11,7 +11,7 @@
   },
   "browse": {
     "format": "json",
-    "url": "{cfg.bridge_url}/api/catalog?page={page}&limit={limit}",
+    "url": "{cfg.bridge_url}/api/catalog?list={list_id}&page={page}&limit={limit}",
     "method": "GET",
     "headers": {
       "Accept": "application/json",
@@ -39,7 +39,7 @@
       "id": "type"
     },
     "search": {
-      "url": "{cfg.bridge_url}/api/catalog?q={query}&page={page}&limit={limit}"
+      "url": "{cfg.bridge_url}/api/catalog?list=unread&q={query}&page={page}&limit={limit}"
     }
   },
   "download": {
