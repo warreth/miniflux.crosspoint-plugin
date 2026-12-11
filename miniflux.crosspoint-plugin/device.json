@@ -1,0 +1,71 @@
+{
+  "title": "Miniflux",
+  "description": "Unread digests and articles as EPUB.",
+  "version": "1.0.0",
+  "token": {
+    "file": "config.json",
+    "path": "bridge_url"
+  },
+  "config": {
+    "file": "config.json"
+  },
+  "browse": {
+    "format": "json",
+    "url": "{cfg.bridge_url}/api/catalog?page={page}&limit={limit}",
+    "method": "GET",
+    "headers": {
+      "Accept": "application/json",
+      "X-Bridge-Token": "{cfg.bridge_token}"
+    },
+    "items": "items",
+    "fields": {
+      "title": "title",
+      "author": "subtitle",
+      "id": "id",
+      "url": "entry_ids",
+      "description": "summary"
+    },
+    "page_size": 8,
+    "lists_url": "{cfg.bridge_url}/api/lists",
+    "lists_headers": {
+      "Accept": "application/json",
+      "X-Bridge-Token": "{cfg.bridge_token}"
+    },
+    "lists_items": "lists",
+    "lists_fields": {
+      "title": "title",
+      "url": "url",
+      "id": "type"
+    },
+    "search": {
+      "url": "{cfg.bridge_url}/api/catalog?q={query}&page={page}&limit={limit}"
+    }
+  },
+  "download": {
+    "url": "{cfg.bridge_url}/api/epub/{id_enc}.epub",
+    "method": "GET",
+    "headers": {
+      "X-Bridge-Token": "{cfg.bridge_token}"
+    },
+    "dest_dir": "/Miniflux",
+    "filename": "{title}.epub",
+    "sidecar": {
+      "path": "{dest}.meta.json",
+      "body": "{\"item_type\":\"{list_id}\",\"item_id\":\"{id}\",\"entry_ids\":\"{url}\",\"source\":\"miniflux\"}"
+    }
+  },
+  "events": {
+    "reader.exit": {
+      "request": {
+        "url": "{cfg.bridge_url}/api/mark-read",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Bridge-Token": "{cfg.bridge_token}"
+        },
+        "body": "{\"item_type\":\"{meta.item_type}\",\"item_id\":\"{meta.item_id}\",\"entry_ids\":\"{meta.entry_ids}\",\"percent\":\"{event.percent}\",\"end_percent\":\"{event.end_percent}\",\"event_id\":\"{event.id}\"}"
+      },
+      "require_meta": "item_id"
+    }
+  }
+}

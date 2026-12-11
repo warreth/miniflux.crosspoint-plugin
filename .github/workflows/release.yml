@@ -1,0 +1,68 @@
+name: Validate and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate plugin payload
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate manifest, device.json, and file list
+        run: node scripts/validate-plugin.mjs
+
+  release:
+    name: Build release ZIP
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate plugin payload
+        run: node scripts/validate-plugin.mjs
+      - name: Require the tag to match the manifest version
+        run: |
+          VERSION=$(node -p "require('./miniflux.crosspoint-plugin/manifest.json').version")
+          TAG=${GITHUB_REF_NAME#v}
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match manifest version ${VERSION}" >&2
+            exit 1
+          fi
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+      - name: Build clean ZIP
+        run: node scripts/package.mjs
+      - name: Inspect ZIP contents
+        run: |
+          ZIP=$(ls private/dist/*.crosspoint-plugin.zip)
+          echo "Archive: $ZIP"
+          unzip -l "$ZIP"
+          if unzip -Z1 "$ZIP" | grep -Ev '^miniflux\.crosspoint-plugin/(manifest\.json|device\.json|plugin\.js|README\.md|DETAILS\.md)$'; then
+            echo "Unexpected member in release ZIP" >&2
+            exit 1
+          fi
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            private/dist/*.crosspoint-plugin.zip \
+            private/dist/SHA256SUMS \
+            --title "Miniflux $VERSION" \
+            --generate-notes \
+            --verify-tag

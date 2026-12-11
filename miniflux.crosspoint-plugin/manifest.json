@@ -1,0 +1,25 @@
+{
+  "name": "miniflux",
+  "title": "Miniflux",
+  "description": "Unread digests and articles as EPUB.",
+  "author": "WaTh",
+  "version": "1.0.0",
+  "mount": "settings",
+  "compatibility": {
+    "firmware_family": ["crosspoint"],
+    "plugin_api_min": 1,
+    "requires": [
+      "catalog.lists",
+      "catalog.list_index_mapping",
+      "catalog.encoded_item_fields",
+      "catalog.server_paths"
+    ]
+  },
+  "files": [
+    "manifest.json",
+    "device.json",
+    "plugin.js",
+    "README.md",
+    "DETAILS.md"
+  ]
+}
