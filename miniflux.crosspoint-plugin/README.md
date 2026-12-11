@@ -51,7 +51,7 @@ If you want it anyway, add a `sleep.enter` key next to the existing `reader.exit
 
 Keep the `reader.exit` handler. A smaller text-only digest in the bridge makes this fit the 1 MB limit more reliably.
 
-Two caveats: Plugin Hub updates replace `device.json`, so re-add the key after an update. The sleep copy has no `.meta.json` sidecar, so finish tracking and mark-as-read apply only to downloads made from the on-device catalog.
+Three caveats: the `/Miniflux` folder is created by the first catalog download (create it or use `/today.epub` if you enable this before any download); Plugin Hub updates replace `device.json`, so re-add the key after an update; and the sleep copy has no `.meta.json` sidecar, so finish tracking and mark-as-read apply only to downloads made from the on-device catalog.
 
 ## Troubleshooting
 
