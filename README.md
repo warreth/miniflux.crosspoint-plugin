@@ -1,105 +1,58 @@
 # Miniflux for CrossPoint
 
-Read your Miniflux feeds on a CrossPoint e-reader as clean EPUB digests and single articles.
+Read your Miniflux feeds on your CrossPoint e-reader.
 
-The reader browses and downloads. A small companion bridge does the feed fetching, link expansion, image handling, and EPUB building, so the reader stays fast and the plugin stays tiny.
+Unread articles and categories arrive as clean EPUB books. Open one from your Library and read it like any other book. Finish it, and the articles are marked read in Miniflux.
 
 ## What you get
 
-- **Today's Digest**: everything unread from today in one EPUB.
-- **Category digests**: one EPUB per enabled Miniflux category.
+- **Today's Digest**: everything unread from today in one book.
+- **Category digests**: one book per Miniflux category.
 - **Unread Articles** and **Starred**: single articles, one at a time.
-- **Mark as read**: finishing a downloaded item marks its entries read in Miniflux.
-- **Search**: find unread articles from the on-device catalog.
+- **Mark as read**: finishing a book marks its articles read in Miniflux.
+- **Search**: find unread articles on the device.
 
-Downloads land in `/Miniflux/` on the SD card and open like any other book.
+Books download to `/Miniflux/` on the SD card.
 
-## Quick start
+## Install
 
 1. **Run the bridge.** Follow [miniflux-epub-bridge](https://github.com/warreth/miniflux-epub-bridge) and connect it to your Miniflux server.
-2. **Install the plugin.** Use [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub) on the reader, or copy `miniflux.crosspoint-plugin/` to `/.crosspoint/plugins/miniflux/` on the SD card.
-3. **Set the address.** Open the reader's web page → **Plugins** → **Miniflux**, enter the bridge URL, test the connection, and save.
+2. **Add the plugin.** Use [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub) on the reader, or copy `miniflux.crosspoint-plugin/` to `/.crosspoint/plugins/miniflux/` on the SD card.
+3. **Connect.** Open the reader's web page → **Plugins** → **Miniflux**, enter the bridge address, test the connection, and save.
 
-Full setup and troubleshooting live in [the plugin README](miniflux.crosspoint-plugin/README.md).
+Step-by-step help, options, and troubleshooting: [plugin guide](miniflux.crosspoint-plugin/README.md).
 
 ## Requirements
 
 - CrossPoint 2.0.0 RC or a current nightly with SD plugins enabled.
-- A running [miniflux-epub-bridge](https://github.com/warreth/miniflux-epub-bridge).
-- Reader and bridge on the same network, or a bridge reachable over HTTPS.
-
-The plugin declares three firmware capabilities: named lists, dynamic list mapping, and encoded item fields. It does not check firmware names or fork names.
+- The [bridge](https://github.com/warreth/miniflux-epub-bridge) running and connected to Miniflux.
+- Reader and bridge on the same network, or the bridge reachable over HTTPS.
 
 ## How it works
 
-```text
-Miniflux → bridge (Go, Docker) → ready .epub → CrossPoint reader
-                                   ├─ config.json: bridge URL + optional token
-                                   ├─ X-Bridge-Token header
-                                   └─ .meta.json sidecar → mark-read on finish
-```
+A small companion bridge fetches your feeds and builds the EPUB files. The reader only downloads ready books, so browsing stays fast.
 
-- `device.json` declares the on-device lists, catalog, download, sidecar, and `reader.exit` event.
-- `plugin.js` is a settings card only. It saves `config.json` and tests `/api/health` through the reader's relay.
-- The bridge answers `/api/health`, `/api/lists`, `/api/catalog`, `/api/epub/{id}.epub` (with the `today`, `category/{id}`, and `entry/{id}` aliases), and `/api/mark-read`. No feed parsing or EPUB building happens in JavaScript.
+Prefer to fetch today's digest automatically when the reader sleeps? See [the opt-in guide](miniflux.crosspoint-plugin/README.md#optional-fetch-todays-digest-at-sleep).
 
-The finish signal is the firmware's `reader.exit` event with `end_percent == 100`; the bridge ignores earlier exits. If the reader was offline, it can join Wi-Fi briefly at sleep to deliver the queued finish. Delivery is at-least-once, so the bridge deduplicates on the event id.
+## For maintainers
 
-### Optional: fetch at sleep
-
-A sleep download is off by default because it makes the reader join Wi-Fi on every sleep and is capped at 1 MB. If you want it, add the handler from the [plugin README](miniflux.crosspoint-plugin/README.md#optional-fetch-todays-digest-at-sleep) to `device.json` on the SD card.
-
-## Publishing to Plugin Hub
-
-This repository is laid out for automatic Plugin Hub discovery:
-
-- one direct-child payload: `miniflux.crosspoint-plugin/`
-- `manifest.json` name matches the folder and version `1.0.0`
-- `DETAILS.md`, `README.md`, and an explicit `files` list
-- `.github/workflows/release.yml` validates the payload and builds a clean release ZIP on `v*` tags
-
-Two steps must be done in GitHub:
+This repository is laid out for Plugin Hub discovery. To publish a release:
 
 1. Add the repository topic **`crosspoint-plugin`**.
-2. Create and push the release tag **`v1.0.0`**. The workflow publishes a non-draft, non-prerelease release with `miniflux-1.0.0.crosspoint-plugin.zip` and `SHA256SUMS`.
+2. Push the version tag:
 
 ```bash
-gh repo edit --add-topic crosspoint-plugin
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The repository must be public. The workflow refuses a tag that does not match the manifest version. Plugin Hub reads the immutable tag and refreshes its catalog every three hours; a manual refresh is available to Plugin Hub maintainers.
+The release workflow validates the plugin, builds `miniflux-1.0.0.crosspoint-plugin.zip`, and publishes a GitHub Release. The tag must match the version in `manifest.json`.
 
-## Repository layout
+## Links
 
-```text
-.
-├── miniflux.crosspoint-plugin/   # installable payload, nothing else
-│   ├── manifest.json
-│   ├── device.json
-│   ├── plugin.js
-│   ├── README.md
-│   └── DETAILS.md
-├── scripts/
-│   ├── validate-plugin.mjs
-│   └── package.mjs
-└── .github/workflows/release.yml
-```
-
-## Development checks
-
-```bash
-node scripts/validate-plugin.mjs
-node scripts/package.mjs
-unzip -l private/dist/miniflux-1.0.0.crosspoint-plugin.zip
-```
-
-`package.mjs` writes to `private/dist/` by default; that folder is gitignored. Both scripts are dependency-free.
-
-## Companion repository
-
-The bridge is a separate project: [miniflux-epub-bridge](https://github.com/warreth/miniflux-epub-bridge). It owns Miniflux API access, full-text extraction, image processing, and EPUB generation.
+- [Miniflux bridge](https://github.com/warreth/miniflux-epub-bridge): run this first.
+- [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub)
+- [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader)
 
 ## License
 
