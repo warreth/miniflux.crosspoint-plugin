@@ -4,6 +4,8 @@ Read your Miniflux feeds on your CrossPoint e-reader.
 
 Unread articles and categories arrive as clean EPUB books. Open one from your Library and read it like any other book. Finish it, and the articles are marked read in Miniflux.
 
+**First time? Follow the [setup guide](https://www.wath.dev/miniflux-epub-bridge/).** It covers the bridge and this plugin, in order.
+
 ## What you get
 
 - **Today's Digest**: everything unread from today in one book.
@@ -16,7 +18,7 @@ Books download to `/Miniflux/` on the SD card.
 
 ## Install
 
-1. **Run the bridge.** Follow [miniflux-epub-bridge](https://github.com/warreth/miniflux-epub-bridge) and connect it to your Miniflux server.
+1. **Run the bridge.** Follow the [setup guide](https://www.wath.dev/miniflux-epub-bridge/) and connect it to your Miniflux server.
 2. **Add the plugin.** Use [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub) on the reader, or copy the contents of `miniflux.crosspoint-plugin/` into `/.crosspoint/plugins/miniflux/` on the SD card, so `manifest.json` sits directly in that folder.
 3. **Connect.** Open the reader's web page → **Plugins** → **Miniflux**, enter the bridge address, test the connection, and save.
 
