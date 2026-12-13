@@ -36,6 +36,7 @@ Prefer to fetch today's digest automatically when the reader sleeps? See [the op
 
 ## Links
 
+- [Setup guide](https://www.wath.dev/miniflux-epub-bridge/): bridge and plugin steps, in order.
 - [Miniflux bridge](https://github.com/warreth/miniflux-epub-bridge): run this first.
 - [Plugin Hub](https://github.com/crosspoint-reader/crosspoint-plugin-hub)
 - [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader)
